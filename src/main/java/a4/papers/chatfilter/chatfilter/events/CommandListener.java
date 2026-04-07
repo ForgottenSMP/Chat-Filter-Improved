@@ -85,6 +85,7 @@ public class CommandListener implements EventExecutor, Listener {
                     }
                     event.setMessage(msg);
                 }
+                chatFilter.sendDiscordWebhook(type, p, "Command", event.getMessage(), stringArray, filterWrapper.getRegex());
                 chatFilter.commandHandler.runCommand(p, stringArray, filterWrapper);
                 if (filterWrapper.getLogToConsole()) {
                     chatFilter.sendConsole(type, cmd, p, filterWrapper.getRegex(), "Command");

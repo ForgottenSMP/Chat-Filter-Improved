@@ -120,6 +120,23 @@ perWordOptions:
   # If 'false' what list will all words created be added to?
   nameOfList: PresetWordsList
 
+discordWebhook:
+  enabled: false
+  url: ""
+  username: ChatFilter
+  avatarUrl: ""
+  contexts:
+    chat: true
+    command: true
+    sign: true
+    book: true
+    anvil: true
+  embed:
+    color: "#ff5b4d"
+    footer: "ChatFilter"
+    includeRegex: true
+    includeCaughtTerms: true
+
 # Presets for when adding via /cf blacklist (These are Per-word options)
 # Setting up presets will make adding in-game far simpler as you won't need customise each word/ip filter..
 default:

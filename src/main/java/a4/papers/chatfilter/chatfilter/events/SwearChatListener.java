@@ -87,6 +87,7 @@ public class SwearChatListener implements EventExecutor, Listener {
                 default:
                     throw new IllegalStateException("Unexpected value: " + type);
             }
+            chatFilter.sendDiscordWebhook(type, p, "Chat", event.getMessage(), stringArray, filterWrapper.getRegex());
             if (filterWrapper.getLogToConsole())
                 chatFilter.sendConsole(type, chatMessage, p, filterWrapper.getRegex(), "Chat");
             if (filterWrapper.getWarnPlayer())

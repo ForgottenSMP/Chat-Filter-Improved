@@ -43,35 +43,39 @@ public class BooksListener implements EventExecutor, Listener {
         FilterWrapper filterWrapper = null;
         Types type = Types.NOTYPE;
         boolean resulted = false;
-        int nom = 0;
+        String matchedPageContent = "";
         String[] stringArray;
-        for (String pageFilter : bookPagesList) {
+        for (int i = 0; i < bookPagesList.size(); i++) {
+            String pageFilter = bookPagesList.get(i);
             Result result = chatFilter.getChatFilters().validResult(pageFilter, p);
-            type = result.getType();
+            Types resultType = result.getType();
             stringArray = result.getStringArray();
-            filterWrapper = result.getFilterWrapper();
-            chatFilter.commandHandler.runCommand(p, stringArray, filterWrapper);
-            nom = bookPagesList.indexOf(pageFilter) + 1;
+            FilterWrapper resultFilterWrapper = result.getFilterWrapper();
+            chatFilter.commandHandler.runCommand(p, stringArray, resultFilterWrapper);
+            int pageNumber = i + 1;
             if (result.getResult()) {
                 resulted = true;
+                type = resultType;
+                filterWrapper = resultFilterWrapper;
+                matchedPageContent = pageFilter;
                 switch (type) {
                     case SWEAR:
-                        bookPageMatch.add(chatFilter.colour(chatFilter.getLang().mapToString(EnumStrings.bookPage.s)).replace("%num%", nom+"") + pageFilter);
+                        bookPageMatch.add(chatFilter.colour(chatFilter.getLang().mapToString(EnumStrings.bookPage.s)).replace("%num%", pageNumber + "") + pageFilter);
                         warnPlayerMessage = chatFilter.getLang().mapToString(EnumStrings.warnSwearMessage.s).replace("%placeHolder%", (chatFilter.getLang().stringArrayToString(stringArray)));
                         prefix = chatFilter.getLang().mapToString(EnumStrings.prefixBookSwear.s).replace("%player%", p.getName());
                         break;
                     case IP_DNS:
-                        bookPageMatch.add(chatFilter.colour(chatFilter.getLang().mapToString(EnumStrings.bookPage.s)).replace("%num%", nom+"") + pageFilter);
+                        bookPageMatch.add(chatFilter.colour(chatFilter.getLang().mapToString(EnumStrings.bookPage.s)).replace("%num%", pageNumber + "") + pageFilter);
                         warnPlayerMessage = chatFilter.getLang().mapToString(EnumStrings.warnIPMessage.s).replace("%placeHolder%", (chatFilter.getLang().stringArrayToString(stringArray)));
                         prefix = chatFilter.getLang().mapToString(EnumStrings.prefixBookIP.s).replace("%player%", p.getName());
                         break;
                     case IP_SWEAR:
-                        bookPageMatch.add(chatFilter.colour(chatFilter.getLang().mapToString(EnumStrings.bookPage.s)).replace("%num%", nom+"") + pageFilter);
+                        bookPageMatch.add(chatFilter.colour(chatFilter.getLang().mapToString(EnumStrings.bookPage.s)).replace("%num%", pageNumber + "") + pageFilter);
                         warnPlayerMessage = chatFilter.getLang().mapToString(EnumStrings.warnSwearAndIPMessage.s).replace("%placeHolder%", (chatFilter.getLang().stringArrayToString(stringArray)));
                         prefix = chatFilter.getLang().mapToString(EnumStrings.prefixBookIPandSwear.s).replace("%player%", p.getName());
                         break;
                     case FONT:
-                        bookPageMatch.add(chatFilter.colour(chatFilter.getLang().mapToString(EnumStrings.bookPage.s)).replace("%num%", nom+"") + pageFilter);
+                        bookPageMatch.add(chatFilter.colour(chatFilter.getLang().mapToString(EnumStrings.bookPage.s)).replace("%num%", pageNumber + "") + pageFilter);
                         warnPlayerMessage = chatFilter.colour(chatFilter.getLang().mapToString(EnumStrings.warnFontMessage.s));
                         prefix = chatFilter.getLang().mapToString(EnumStrings.prefixBookFont.s).replace("%player%", p.getName());
                         break;
@@ -82,6 +86,7 @@ public class BooksListener implements EventExecutor, Listener {
             }
         }
         if (resulted) {
+            chatFilter.sendDiscordWebhook(type, p, "Book", matchedPageContent, catchMatch.toArray(new String[0]), filterWrapper.getRegex());
             if (event.getPlayer().getInventory().getItemInMainHand().getType().equals(Material.WRITABLE_BOOK)) {
                 event.getPlayer().getInventory().getItemInMainHand().setAmount(event.getPlayer().getInventory().getItemInMainHand().getAmount() - 1);
 
@@ -93,7 +98,7 @@ public class BooksListener implements EventExecutor, Listener {
                 }.runTaskLater(chatFilter, 1);
             }
             if (filterWrapper.getLogToConsole())
-                chatFilter.sendConsole(type, bookPagesList.get(nom - 1), p, filterWrapper.getRegex(), "Book");
+                chatFilter.sendConsole(type, matchedPageContent, p, filterWrapper.getRegex(), "Book");
             if (filterWrapper.getWarnPlayer()) {
                 p.sendMessage(chatFilter.colour(warnPlayerMessage));
             }

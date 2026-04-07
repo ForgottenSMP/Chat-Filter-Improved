@@ -82,6 +82,7 @@ public class AnvilListener implements EventExecutor, Listener {
                                                 default:
                                                     throw new IllegalStateException("Unexpected value: " + type);
                                             }
+                                            chatFilter.sendDiscordWebhook(type, p, "Anvil", meta.getDisplayName(), stringArray, filterWrapper.getRegex());
                                             if (filterWrapper.getWarnPlayer())
                                                 p.sendMessage(chatFilter.colour(warnPlayerMessage));
                                             if (filterWrapper.getLogToConsole())

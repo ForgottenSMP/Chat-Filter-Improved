@@ -4,6 +4,7 @@ Chat Filter is a chat management plugin for reducing spam, swearing, advertiseme
 ## Features
 - **Regex filtering:** Utilizes the use of regex to prevent bypassing of the filter.
 - **Multiple Filters:** Filter words, IPs and URLs covering chat, anvils, signs, commands and books.
+- **Discord webhooks:** Optional sleek Discord embeds for caught messages with per-context toggles.
 - **Unicode support:** Prevents the use of certain Unicode common with hacked clients. (hacker font)
 - **Anti Spam:** Stop repetitive or similar messages aswell as excessive CAPS and character spam. (Player names exempt)
 - **Punishments:** Execute commands when a player is caught by the filter.

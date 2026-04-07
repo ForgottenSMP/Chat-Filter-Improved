@@ -74,6 +74,7 @@ public class SignListener implements EventExecutor, Listener {
                 default:
                     throw new IllegalStateException("Unexpected value: " + type);
             }
+            chatFilter.sendDiscordWebhook(type, p, "Sign", lines, stringArray, filterWrapper.getRegex());
             if (filterWrapper.getCancelChat()) {
                 event.getBlock().breakNaturally();
                 broken = true;
@@ -135,4 +136,3 @@ public class SignListener implements EventExecutor, Listener {
         }
     }
 }
-

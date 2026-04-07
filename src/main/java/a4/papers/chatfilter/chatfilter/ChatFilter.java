@@ -40,6 +40,7 @@ import a4.papers.chatfilter.chatfilter.events.PauseChat;
 import a4.papers.chatfilter.chatfilter.events.RepeatCharListener;
 import a4.papers.chatfilter.chatfilter.events.SignListener;
 import a4.papers.chatfilter.chatfilter.events.SwearChatListener;
+import a4.papers.chatfilter.chatfilter.shared.DiscordWebhookNotifier;
 import a4.papers.chatfilter.chatfilter.shared.ChatFilters;
 import a4.papers.chatfilter.chatfilter.shared.FilterWrapper;
 import a4.papers.chatfilter.chatfilter.shared.Types;
@@ -66,6 +67,7 @@ public class ChatFilter extends JavaPlugin {
     public UnicodeWrapper unicodeWrapper;
     public RegexpGenerator regexpGenerator;
     public Manager manager;
+    public DiscordWebhookNotifier discordWebhookNotifier;
     public List<Pattern> wordRegexPattern = new ArrayList<>();
     public List<Pattern> advertRegexPattern = new ArrayList<>();
     public Map<String, FilterWrapper> regexWords;
@@ -105,9 +107,18 @@ public class ChatFilter extends JavaPlugin {
     public boolean defaultWordCancelChatCancel;
     public boolean defaultWordCancelReplace;
     public boolean perWordOptionsEnable;
+    public boolean discordWebhookEnabled;
+    public boolean discordWebhookChatEnabled;
+    public boolean discordWebhookCommandEnabled;
+    public boolean discordWebhookSignEnabled;
+    public boolean discordWebhookBookEnabled;
+    public boolean discordWebhookAnvilEnabled;
+    public boolean discordWebhookIncludeRegex;
+    public boolean discordWebhookIncludeCaughtTerms;
 
     public int antiSpamReplaceAmount;
     public int repeatDelay;
+    public int discordWebhookColor;
 
     public String defaultWordCancelReplaceWith;
     public String defaultIPCancelReplaceWith;
@@ -120,6 +131,10 @@ public class ChatFilter extends JavaPlugin {
     public String cancelChatReplace;
     public String URL_REGEX;
     public String perWordOptionsString;
+    public String discordWebhookUrl;
+    public String discordWebhookUsername;
+    public String discordWebhookAvatarUrl;
+    public String discordWebhookFooter;
 
     public Pattern antiSpamPattern;
     public Pattern urlPattern;
@@ -146,6 +161,7 @@ public class ChatFilter extends JavaPlugin {
         loadFilters = new LoadFilters(this);
         regexpGenerator = new RegexpGenerator(this);
         manager = new Manager(this);
+        discordWebhookNotifier = new DiscordWebhookNotifier(this);
         try {
             langManager.loadLang();
         } catch (MalformedURLException e) {
@@ -252,6 +268,19 @@ public class ChatFilter extends JavaPlugin {
         this.urlPattern = Pattern.compile(this.URL_REGEX);
         this.perWordOptionsEnable = getConfig().getBoolean("perWordOptions.enabled");
         this.perWordOptionsString = getConfig().getString("perWordOptions.nameOfList");
+        this.discordWebhookEnabled = getConfig().getBoolean("discordWebhook.enabled");
+        this.discordWebhookUrl = getConfig().getString("discordWebhook.url");
+        this.discordWebhookUsername = getConfig().getString("discordWebhook.username");
+        this.discordWebhookAvatarUrl = getConfig().getString("discordWebhook.avatarUrl");
+        this.discordWebhookFooter = getConfig().getString("discordWebhook.embed.footer");
+        this.discordWebhookColor = parseDiscordWebhookColor(getConfig().getString("discordWebhook.embed.color"));
+        this.discordWebhookIncludeRegex = getConfig().getBoolean("discordWebhook.embed.includeRegex");
+        this.discordWebhookIncludeCaughtTerms = getConfig().getBoolean("discordWebhook.embed.includeCaughtTerms");
+        this.discordWebhookChatEnabled = getConfig().getBoolean("discordWebhook.contexts.chat");
+        this.discordWebhookCommandEnabled = getConfig().getBoolean("discordWebhook.contexts.command");
+        this.discordWebhookSignEnabled = getConfig().getBoolean("discordWebhook.contexts.sign");
+        this.discordWebhookBookEnabled = getConfig().getBoolean("discordWebhook.contexts.book");
+        this.discordWebhookAnvilEnabled = getConfig().getBoolean("discordWebhook.contexts.anvil");
     }
 
     public String colour(String s) {
@@ -314,6 +343,44 @@ public class ChatFilter extends JavaPlugin {
             consoleSender.sendMessage("------- Match Type: " + type.id + " ~ " + pl.toUpperCase());
             consoleSender.sendMessage("Match: " + regexUsed);
             consoleSender.sendMessage("Catch > " + p.getName() + ": " + msg);
+        }
+    }
+
+    public void sendDiscordWebhook(Types type, Player player, String source, String caughtText, String[] caughtTerms, String regexUsed) {
+        discordWebhookNotifier.send(type, player, source, caughtText, caughtTerms, regexUsed);
+    }
+
+    public boolean isDiscordWebhookEnabledFor(String source) {
+        if (!discordWebhookEnabled) {
+            return false;
+        }
+        return switch (source.toLowerCase()) {
+            case "chat" -> discordWebhookChatEnabled;
+            case "command" -> discordWebhookCommandEnabled;
+            case "sign" -> discordWebhookSignEnabled;
+            case "book" -> discordWebhookBookEnabled;
+            case "anvil" -> discordWebhookAnvilEnabled;
+            default -> false;
+        };
+    }
+
+    private int parseDiscordWebhookColor(String colorValue) {
+        if (colorValue == null || colorValue.isBlank()) {
+            return 16724530;
+        }
+        String normalized = colorValue.trim();
+        if (normalized.startsWith("#")) {
+            normalized = normalized.substring(1);
+        } else if (normalized.startsWith("0x") || normalized.startsWith("0X")) {
+            normalized = normalized.substring(2);
+        }
+        try {
+            if (normalized.matches("\\d+")) {
+                return Integer.parseInt(normalized);
+            }
+            return Integer.parseInt(normalized, 16);
+        } catch (NumberFormatException ignored) {
+            return 16724530;
         }
     }
 
