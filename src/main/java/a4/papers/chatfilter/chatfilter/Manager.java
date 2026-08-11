@@ -21,13 +21,36 @@ public class Manager {
         boolean statement = false;
         switch (string.toLowerCase()) {
             case "hex":
-                statement = Integer.parseInt(Bukkit.getBukkitVersion().split("[.\\-]")[1]) >= 16;
+                statement = atLeastLegacyMinor(16);
                 break;
             case "text-component":
-                statement = Integer.parseInt(Bukkit.getBukkitVersion().split("[.\\-]")[1]) >= 12;
+                statement = atLeastLegacyMinor(12);
                 break;
         }
         return statement;
+    }
+
+    /**
+     * Feature gate for the two capabilities this plugin cares about (hex colours: 1.16+,
+     * clickable text components: 1.12+).
+     * <p>
+     * Minecraft 26.2 dropped the legacy {@code 1.x.y} scheme for calendar versioning, so
+     * {@code getBukkitVersion()} now reads like {@code 26.2-...} instead of {@code 1.21.11-...}.
+     * The old code read the second dot-separated segment as the "minor" (21 on 1.21.11, but 2 on
+     * 26.2), which silently reported both features as unsupported on the new scheme.
+     */
+    private boolean atLeastLegacyMinor(int legacyMinor) {
+        String[] parts = Bukkit.getBukkitVersion().split("[.\\-]");
+        try {
+            if (Integer.parseInt(parts[0]) > 1) {
+                // Calendar versioning (26.2 and newer) - long past every 1.x feature gate.
+                return true;
+            }
+            return parts.length > 1 && Integer.parseInt(parts[1]) >= legacyMinor;
+        } catch (NumberFormatException | ArrayIndexOutOfBoundsException e) {
+            // Unrecognised version string: assume a modern server, matching plugin.yml api-version.
+            return true;
+        }
     }
 
     public static String colorStringHex(String msg) {

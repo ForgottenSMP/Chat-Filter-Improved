@@ -457,6 +457,19 @@ public class ChatFilter extends JavaPlugin {
         }
     }
 
+    /**
+     * Entity-scoped variant. On Folia-family servers (CanvasMC) anything that touches a player's
+     * state must run on that entity's scheduler, not the global one.
+     */
+    public static Object runTaskLater(org.bukkit.entity.Entity entity, Runnable runnable, long delay) {
+        if (scheduler != null) {
+            return scheduler.runTaskLater(entity, runnable, delay);
+        } else {
+            Bukkit.getScheduler().runTaskLater(instance, runnable, delay);
+            return null;
+        }
+    }
+
     public static Object runTaskTimer(Runnable runnable, long delay, long period) {
         if (scheduler != null) {
             return scheduler.runTaskTimer(runnable, delay, period);

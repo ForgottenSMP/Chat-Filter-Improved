@@ -12,7 +12,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerEditBookEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.EventExecutor;
-import org.bukkit.scheduler.BukkitRunnable;
 
 import a4.papers.chatfilter.chatfilter.ChatFilter;
 import a4.papers.chatfilter.chatfilter.shared.FilterWrapper;
@@ -90,12 +89,10 @@ public class BooksListener implements EventExecutor, Listener {
             if (event.getPlayer().getInventory().getItemInMainHand().getType().equals(Material.WRITABLE_BOOK)) {
                 event.getPlayer().getInventory().getItemInMainHand().setAmount(event.getPlayer().getInventory().getItemInMainHand().getAmount() - 1);
 
-                new BukkitRunnable() {
-                    @Override
-                    public void run() {
-                        event.getPlayer().getInventory().setItemInMainHand(new ItemStack(Material.WRITABLE_BOOK, 1));
-                    }
-                }.runTaskLater(chatFilter, 1);
+                // Must not use BukkitRunnable/Bukkit.getScheduler() here: on Folia-family servers
+                // (CanvasMC) that throws UnsupportedOperationException, and touching a player's
+                // inventory has to happen on that entity's scheduler.
+                ChatFilter.runTaskLater(p, () -> p.getInventory().setItemInMainHand(new ItemStack(Material.WRITABLE_BOOK, 1)), 1);
             }
             if (filterWrapper.getLogToConsole())
                 chatFilter.sendConsole(type, matchedPageContent, p, filterWrapper.getRegex(), "Book");
